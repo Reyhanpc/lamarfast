@@ -52,8 +52,12 @@
                 <details>
                     <summary>Upload Lampiran</summary>
                     <div class="details-body">
-                        <span class="file-info">Unggah KTP, CV, atau Ijazah (Format Gambar JPG/PNG). Akan otomatis menjadi halaman baru di PDF.</span>
+                        <span class="file-info">Unggah KTP, CV, atau Ijazah (Format Gambar JPG/PNG). Urutan halaman PDF mengikuti urutan daftar file di bawah.</span>
                         <input type="file" id="in-file" multiple accept="image/*" class="form-group">
+                        
+                        <!-- Daftar Nama File Lampiran Berurutan ke Bawah -->
+                        <div id="list-lampiran" class="lampiran-list"></div>
+                        
                         <button onclick="resetLampiran()" class="btn btn-danger">Hapus Semua Lampiran</button>
                     </div>
                 </details>
@@ -289,20 +293,25 @@ ${namaPelamar}`;
             }
         };
 
-        // --- LAMPIRAN GAMBAR (DIPERBAIKI AGAR SANGAT PRESISI SESUAI URUTAN SELEKSI) ---
+        // --- LAMPIRAN GAMBAR BERURUTAN & DAFTAR NAMA FILE ---
         const fileInput = document.getElementById('in-file');
         const wadahCetak = document.getElementById('dokumen-cetak');
+        const listLampiranEl = document.getElementById('list-lampiran');
+        let daftarLampiran = [];
         
         fileInput.addEventListener('change', async function(e) {
             const files = Array.from(e.target.files).filter(file => file.type.startsWith('image/'));
             
             for (const file of files) {
                 const dataUrl = await readFileAsDataURL(file);
-                const halamanBaru = document.createElement('div');
-                halamanBaru.className = 'a4-paper lampiran-page html2pdf__page-break';
-                halamanBaru.innerHTML = `<img src="${dataUrl}" class="lampiran-img">`;
-                wadahCetak.appendChild(halamanBaru);
+                daftarLampiran.push({
+                    name: file.name,
+                    dataUrl: dataUrl
+                });
             }
+
+            renderLampiran();
+            fileInput.value = '';
         });
 
         function readFileAsDataURL(file) {
@@ -314,9 +323,54 @@ ${namaPelamar}`;
             });
         }
 
-        function resetLampiran() {
+        function renderLampiran() {
+            // Tampilkan daftar nama file berurutan ke bawah di sidebar
+            listLampiranEl.innerHTML = '';
+            daftarLampiran.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'lampiran-item';
+
+                const numSpan = document.createElement('span');
+                numSpan.className = 'lampiran-number';
+                numSpan.textContent = `${index + 1}.`;
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'lampiran-name';
+                nameSpan.textContent = item.name;
+                nameSpan.title = item.name;
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'lampiran-remove';
+                removeBtn.textContent = '✖';
+                removeBtn.title = 'Hapus file ini';
+                removeBtn.onclick = () => hapusSatuLampiran(index);
+
+                row.appendChild(numSpan);
+                row.appendChild(nameSpan);
+                row.appendChild(removeBtn);
+                listLampiranEl.appendChild(row);
+            });
+
+            // Sinkronkan urutan halaman lampiran di dokumen cetak
             document.querySelectorAll('.lampiran-page').forEach(el => el.remove());
+            daftarLampiran.forEach(item => {
+                const halamanBaru = document.createElement('div');
+                halamanBaru.className = 'a4-paper lampiran-page html2pdf__page-break';
+                halamanBaru.innerHTML = `<img src="${item.dataUrl}" class="lampiran-img">`;
+                wadahCetak.appendChild(halamanBaru);
+            });
+        }
+
+        function hapusSatuLampiran(index) {
+            daftarLampiran.splice(index, 1);
+            renderLampiran();
+        }
+
+        function resetLampiran() {
+            daftarLampiran = [];
             fileInput.value = '';
+            renderLampiran();
         }
 
         // --- DOWNLOAD PDF DENGAN FORMAT NAMA PT & PELAMAR ---
@@ -386,5 +440,4 @@ ${namaPelamar}`;
         }
     </script>
 </body>
-    </html>
-    
+</html>
