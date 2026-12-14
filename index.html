@@ -30,6 +30,25 @@
                     Area kertas surat berfungsi seperti Microsoft Word. Data, tanda tangan, dan template email tersimpan & terupdate otomatis.
                 </div>
 
+                <!-- DROPDOWN BARU: TEMPLATE AUTO (PERMANEN) -->
+                <details>
+                    <summary>Template Auto</summary>
+                    <div class="details-body">
+                        <span class="file-info">Template bawaan permanen. Selalu tersedia dan tidak akan berubah meskipun teks di kertas surat sudah Anda edit.</span>
+                        
+                        <div class="template-preview-box">
+                            <strong>Struktur Template Standar:</strong><br>
+                            • Tanggal &amp; Perihal Lamaran<br>
+                            • Tujuan (HRD Manager &amp; Nama PT)<br>
+                            • Paragraf Pembuka &amp; Posisi<br>
+                            • Tabel Biodata Lengkap<br>
+                            • Paragraf Penutup &amp; Salam Hormat
+                        </div>
+
+                        <button onclick="gunakanTemplateAuto(this)" class="btn btn-primary">Gunakan Template Ini</button>
+                    </div>
+                </details>
+
                 <details>
                     <summary>Template Email (Copy-Paste)</summary>
                     <div class="details-body">
@@ -76,37 +95,7 @@
                 <div class="a4-paper">
                     
                     <!-- AREA SURAT UTAMA -->
-                    <div id="surat-content" contenteditable="true" style="outline: none;">
-                        <div class="text-right mb-6">Surabaya, 25 Oktober 2026</div>
-                        
-                        <div class="mb-4">Hal : Lamaran Pekerjaan</div>
-                        
-                        <div class="mb-6">
-                            Kepada Yth.,<br>
-                            HRD Manager<br>
-                            <span id="out-pt">PT Mencari Cinta Sejati</span><br>
-                            di Tempat
-                        </div>
-                        
-                        <div class="mb-4">Dengan hormat,</div>
-                        
-                        <div class="mb-4">
-                            Berdasarkan informasi lowongan pekerjaan yang saya peroleh, bahwa perusahaan yang Bapak/Ibu pimpin sedang membutuhkan karyawan untuk posisi Web Developer. Oleh karena itu, saya yang bertanda tangan di bawah ini:
-                        </div>
-                        
-                        <table class="biodata-table">
-                            <tr><td class="td-label">Nama</td><td class="td-colon">:</td><td>Nama Lengkap Anda</td></tr>
-                            <tr><td class="td-label">Pendidikan</td><td class="td-colon">:</td><td>SMK Jurusan Rekayasa Perangkat Lunak</td></tr>
-                            <tr><td class="td-label">No. HP</td><td class="td-colon">:</td><td>081234567890</td></tr>
-                            <tr><td class="td-label">Email</td><td class="td-colon">:</td><td>email@anda.com</td></tr>
-                        </table>
-                        
-                        <div class="mb-4">
-                            Bermaksud untuk mengajukan lamaran pekerjaan pada posisi tersebut. Saya memiliki minat yang besar pada bidang ini dan siap untuk memberikan kontribusi terbaik bagi perusahaan. Sebagai bahan pertimbangan, bersama surat ini saya lampirkan dokumen persyaratan kelengkapan.
-                            <br><br>
-                            Demikian surat lamaran ini saya buat. Besar harapan saya untuk dapat diberikan kesempatan mengikuti tahapan seleksi selanjutnya. Atas perhatiannya saya ucapkan terima kasih.
-                        </div>
-                    </div>
+                    <div id="surat-content" contenteditable="true" style="outline: none;"></div>
 
                     <!-- AREA TANDA TANGAN -->
                     <div class="text-right mt-8" contenteditable="false">
@@ -116,7 +105,7 @@
                             <button id="btn-hapus-ttd" onclick="clearCanvas()" style="font-size: 0.75rem; color: #ef4444; background: none; border: none; cursor: pointer; margin-top: 4px; font-weight: bold;">✖ Hapus Coretan</button>
                         </div>
                         
-                        <div contenteditable="true" style="outline: none; display: inline-block;" class="underline" id="nama-ttd">Nama Lengkap Anda</div>
+                        <div contenteditable="true" style="outline: none; display: inline-block;" class="underline" id="nama-ttd">Reyhan Ardiansyah Efendi</div>
                     </div>
 
                 </div>
@@ -126,6 +115,77 @@
     </div>
 
     <script>
+        // --- MASTER TEMPLATE AUTO (BERSIFAT PERMANEN & TIDAK AKAN BERUBAH WALAU SURAT DIEDIT) ---
+        const TEMPLATE_AUTO_HTML = `
+            <div class="text-right mb-6">Surabaya, 25 Oktober 2026</div>
+            
+            <div class="mb-4">Hal : Lamaran Pekerjaan</div>
+            
+            <div class="mb-6">
+                Kepada Yth.,<br>
+                HRD Manager<br>
+                <span id="out-pt">PT Alam Lestari Unggul</span><br>
+                di Tempat
+            </div>
+            
+            <div class="mb-4">Dengan hormat,</div>
+            
+            <div class="mb-4">
+                Berdasarkan informasi lowongan pekerjaan yang saya peroleh, bahwa perusahaan yang Bapak/Ibu pimpin sedang membutuhkan karyawan untuk posisi Web Developer. Oleh karena itu, saya yang bertanda tangan di bawah ini:
+            </div>
+            
+            <table class="biodata-table">
+                <tr><td class="td-label">Nama</td><td class="td-colon">:</td><td>Reyhan Ardiansyah Efendi</td></tr>
+                <tr><td class="td-label">Pendidikan</td><td class="td-colon">:</td><td>SMK Jurusan Rekayasa Perangkat Lunak</td></tr>
+                <tr><td class="td-label">No. HP</td><td class="td-colon">:</td><td>083834375842</td></tr>
+                <tr><td class="td-label">Email</td><td class="td-colon">:</td><td>ardiansyahreyhan18@gmail.com</td></tr>
+            </table>
+            
+            <div class="mb-4">
+                Bermaksud untuk mengajukan lamaran pekerjaan pada posisi tersebut. Saya memiliki minat yang besar pada bidang ini dan siap untuk memberikan kontribusi terbaik bagi perusahaan.
+                <br><br>
+                Sebagai bahan pertimbangan, bersama surat ini saya lampirkan dokumen persyaratan kelengkapan sebagai berikut:
+                <br><br>
+                1. Curriculum Vitae (CV)<br>
+                2. Fotocopy KTP<br>
+                3. Fotocopy Ijazah<br>
+                4. Fotocopy Transkrip Nilai<br>
+                5. Fotocopy SKCK<br>
+                6. Sertifikat Pendukung
+                <br><br>
+                Demikian surat lamaran ini saya buat. Besar harapan saya untuk dapat diberikan kesempatan mengikuti tahapan seleksi selanjutnya. Atas perhatiannya saya ucapkan terima kasih.
+            </div>
+        `;
+
+        function gunakanTemplateAuto(btn) {
+            const suratContent = document.getElementById('surat-content');
+            suratContent.innerHTML = TEMPLATE_AUTO_HTML;
+            
+            // Simpan ke localStorage & perbarui template email otomatis
+            saveTextData();
+
+            // Beri tanda visual pada tombol
+            if (btn) {
+                const teksAsli = btn.innerText;
+                const warnaAsli = btn.style.backgroundColor;
+                btn.innerText = "Template Digunakan! ✔";
+                btn.style.backgroundColor = "#10b981";
+                
+                setTimeout(() => {
+                    btn.innerText = teksAsli;
+                    btn.style.backgroundColor = warnaAsli;
+                }, 1500);
+            }
+
+            // Tutup sidebar otomatis di tampilan HP agar langsung bisa mengedit kertas
+            if (window.innerWidth < 1024) {
+                setTimeout(() => {
+                    document.getElementById('sidebar').classList.remove('open');
+                    document.getElementById('sidebar-overlay').classList.remove('active');
+                }, 400);
+            }
+        }
+
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
@@ -280,8 +340,12 @@ ${namaPelamar}`;
 
         // --- LOAD DATA MEMORI ---
         window.onload = function() {
-            if (localStorage.getItem('suratContent')) document.getElementById('surat-content').innerHTML = localStorage.getItem('suratContent');
-            if (localStorage.getItem('namaTtd')) document.getElementById('nama-ttd').innerHTML = localStorage.getItem('namaTtd');
+            const savedSurat = localStorage.getItem('suratContent');
+            document.getElementById('surat-content').innerHTML = savedSurat ? savedSurat : TEMPLATE_AUTO_HTML;
+
+            if (localStorage.getItem('namaTtd')) {
+                document.getElementById('nama-ttd').innerHTML = localStorage.getItem('namaTtd');
+            }
             
             updateEmailTemplate();
 
@@ -324,7 +388,6 @@ ${namaPelamar}`;
         }
 
         function renderLampiran() {
-            // Tampilkan daftar nama file berurutan ke bawah di sidebar
             listLampiranEl.innerHTML = '';
             daftarLampiran.forEach((item, index) => {
                 const row = document.createElement('div');
@@ -352,7 +415,6 @@ ${namaPelamar}`;
                 listLampiranEl.appendChild(row);
             });
 
-            // Sinkronkan urutan halaman lampiran di dokumen cetak
             document.querySelectorAll('.lampiran-page').forEach(el => el.remove());
             daftarLampiran.forEach(item => {
                 const halamanBaru = document.createElement('div');
